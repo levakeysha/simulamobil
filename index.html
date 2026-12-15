@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Pembelian Mobil</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+        :root {
+            --bg-color: #f5f3ff;
+            --card-bg: #ffffff;
+            --text-main: #1e1b4b;
+            --text-muted: #6b7280;
+
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --primary-light: #e0e7ff;
+
+            --violet: #7c3aed;
+            --violet-light: #ede9fe;
+            --blue: #2563eb;
+            --blue-light: #dbeafe;
+            --sky: #0ea5e9;
+            --sky-light: #e0f2fe;
+
+            --accent-pink: #db2777;
+            --accent-pink-light: #fce7f3;
+            --accent-amber: #d97706;
+            --accent-amber-light: #fef3c7;
+
+            --input-bg: #ffffff;
+            --input-border: #ddd6fe;
+
+            --red-text: #dc2626;
+            --green-text: #059669;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background:
+                radial-gradient(1200px 500px at 10% -10%, #ddd6fe 0%, transparent 60%),
+                radial-gradient(900px 400px at 100% 0%, #bfdbfe 0%, transparent 55%),
+                var(--bg-color);
+            color: var(--text-main);
+            padding-bottom: 50px;
+            min-height: 100vh;
+        }
+
+        /* ================= HEADER ================= */
+        .header {
+            background: linear-gradient(135deg, #3730a3 0%, #4f46e5 35%, #7c3aed 70%, #2563eb 100%);
+            color: white;
+            padding: 40px 20px 50px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::after {
+            content: "";
+            position: absolute;
+            right: -80px;
+            top: -80px;
+            width: 280px;
+            height: 280px;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .header::before {
+            content: "";
+            position: absolute;
+            left: -60px;
+            bottom: -100px;
+            width: 240px;
+            height: 240px;
+            background: radial-gradient(circle, rgba(219, 39, 119, 0.28) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .header-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ================= NAV LINKS ================= */
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1.5px solid rgba(255, 255, 255, 0.32);
+            padding: 9px 16px 9px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: background 0.25s, transform 0.2s, box-shadow 0.25s, border-color 0.25s;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+        }
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.28);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+        }
+
+        /* Icon bulat berwarna di dalam pill */
+        .back-link .icon-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--primary-dark);
+            flex-shrink: 0;
+        }
+        .back-link .icon-wrap svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            stroke-width: 2.2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Varian warna per tombol */
+        .back-link.link-dashboard .icon-wrap {
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            color: #3730a3;
+        }
+        .back-link.link-autopintar .icon-wrap {
+            background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+            color: #6d28d9;
+        }
+        .back-link.link-bca {
+            background: rgba(253, 224, 71, 0.22);
+            border-color: rgba(253, 224, 71, 0.55);
+        }
+        .back-link.link-bca:hover {
+            background: rgba(253, 224, 71, 0.38);
+        }
+        .back-link.link-bca .icon-wrap {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #b45309;
+        }
+
+        /* ================= HEADER SUBTITLE ================= */
+        .header-subtitle-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+            background: rgba(255,255,255,0.16);
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+        .header-subtitle-row svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* ================= JUDUL UTAMA ================= */
+        .header-title {
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            background: linear-gradient(90deg, #ffffff 0%, #e0e7ff 40%, #fde68a 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            position: relative;
+            display: inline-block;
+        }
+        /* Garis bawah dekoratif gradient */
+        .header-title::after {
+            content: "";
+            display: block;
+            width: 90px;
+            height: 5px;
+            border-radius: 999px;
+            margin-top: 10px;
+            background: linear-gradient(90deg, #fde68a 0%, #fb7185 50%, #a78bfa 100%);
+            box-shadow: 0 2px 10px rgba(253, 224, 71, 0.5);
+        }
+
+        .header-desc {
+            font-size: 14px;
+            opacity: 0.94;
+            max-width: 640px;
+            margin-top: 6px;
+        }
+
+        /* ================= LAYOUT ================= */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+            .header-title { font-size: 28px; }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 6px 20px -8px rgba(79, 70, 229, 0.15), 0 2px 6px -2px rgba(79, 70, 229, 0.06);
+            margin-bottom: 24px;
+            border: 1px solid #ede9fe;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--violet));
+        }
+        .card.card-blue::before { background: linear-gradient(90deg, var(--blue), var(--sky)); }
+        .card.card-violet::before { background: linear-gradient(90deg, var(--violet), #a78bfa); }
+        .card.card-pink::before { background: linear-gradient(90deg, var(--accent-pink), #f472b6); }
+        .card.card-amber::before { background: linear-gradient(90deg, var(--accent-amber), #f59e0b); }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-title .num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+        }
+        .card.card-blue .card-title .num { background: linear-gradient(135deg, #3b82f6, var(--blue)); box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4); }
+        .card.card-violet .card-title .num { background: linear-gradient(135deg, #a78bfa, var(--violet)); box-shadow: 0 2px 6px rgba(124, 58, 237, 0.4); }
+        .card.card-pink .card-title .num { background: linear-gradient(135deg, #f472b6, var(--accent-pink)); box-shadow: 0 2px 6px rgba(219, 39, 119, 0.4); }
+        .card.card-amber .card-title .num { background: linear-gradient(135deg, #f59e0b, var(--accent-amber)); box-shadow: 0 2px 6px rgba(217, 119, 6, 0.4); }
+
+        /* Form */
+        .form-group { margin-bottom: 20px; }
+        .form-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #312e81;
+        }
+        .badge {
+            background: var(--primary-light);
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        .input-text, select.input-text {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-main);
+            border: 1.5px solid var(--input-border);
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background-color: var(--input-bg);
+        }
+        .input-text:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+        }
+
+        /* Slider */
+        .slider-container { margin-top: 16px; position: relative; }
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 4px solid var(--primary);
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: linear-gradient(90deg, var(--primary-light), #e0e7ff);
+            border-radius: 3px;
+        }
+        .slider-values {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            font-weight: 500;
+        }
+        #hargaSliderText {
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 500px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        /* Result boxes */
+        .result-box {
+            padding: 16px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .result-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -10px rgba(79, 70, 229, 0.25);
+        }
+        .result-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+        .result-value {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--primary-dark);
+            letter-spacing: -0.01em;
+        }
+        .result-value.dark { color: var(--text-main); }
+
+        .result-box.box-indigo {
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            border: 1px solid #a5b4fc;
+        }
+        .result-box.box-indigo .result-value { color: #3730a3; }
+        .result-box.box-violet {
+            background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+            border: 1px solid #c4b5fd;
+        }
+        .result-box.box-violet .result-value { color: #6d28d9; }
+        .result-box.box-blue {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border: 1px solid #93c5fd;
+        }
+        .result-box.box-blue .result-value { color: #1d4ed8; }
+        .result-box.box-sky {
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            border: 1px solid #7dd3fc;
+        }
+        .result-box.box-sky .result-value { color: #0369a1; }
+        .result-box.box-pink {
+            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+            border: 1px solid #f9a8d4;
+        }
+        .result-box.box-pink .result-value { color: #be185d; }
+        .result-box.box-amber {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 1px solid #fcd34d;
+        }
+        .result-box.box-amber .result-value { color: #b45309; }
+
+        /* Alert box */
+        .alert-box {
+            background: linear-gradient(135deg, #ede9fe 0%, #e0e7ff 100%);
+            border: 1px solid #c4b5fd;
+            padding: 16px;
+            border-radius: 14px;
+            margin-top: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .alert-box .result-value {
+            color: var(--text-main);
+            font-size: 16px;
+        }
+        .alert-red-text {
+            color: var(--red-text);
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(220, 38, 38, 0.1);
+            padding: 6px 12px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .note-text {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+        .highlight-value {
+            color: var(--violet);
+            font-weight: 800;
+            text-align: right;
+            display: block;
+            font-size: 16px;
+            background: var(--violet-light);
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.45);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--violet) 100%);
+            color: white;
+        }
+        .btn-secondary {
+            background: #f1f5f9;
+            color: var(--blue);
+            border: 1px solid #dbeafe;
+        }
+        .btn-secondary:hover {
+            background: var(--blue-light);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-container">
+            <div class="nav-links">
+                <!-- Dashboard -->
+                <a href="https://levakeysha.github.io/Dashboard-utama/" class="back-link link-dashboard" aria-label="Kembali ke Dashboard">
+                    <span class="icon-wrap">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                    </span>
+                    Kembali ke Dashboard
+                </a>
+
+                <!-- Auto Pintar -->
+                <a href="https://levakeysha.github.io/autopintar/" class="back-link link-autopintar" aria-label="Kembali ke Auto Pintar">
+                    <span class="icon-wrap">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                    </span>
+                    Kembali ke Auto Pintar
+                </a>
+
+                <!-- Kalkulator BCA -->
+                <a href="https://bcafinance.co.id/simulasi-kredit" target="_blank" rel="noopener noreferrer" class="back-link link-bca" aria-label="Kalkulator BCA">
+                    <span class="icon-wrap">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                            <line x1="8" y1="6" x2="16" y2="6"></line>
+                            <line x1="8" y1="10" x2="10" y2="10"></line>
+                            <line x1="14" y1="10" x2="16" y2="10"></line>
+                            <line x1="8" y1="14" x2="10" y2="14"></line>
+                            <line x1="14" y1="14" x2="16" y2="14"></line>
+                            <line x1="8" y1="18" x2="16" y2="18"></line>
+                        </svg>
+                    </span>
+                    Kalkulator BCA
+                </a>
+            </div>
+
+            <div class="header-subtitle-row">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 13l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5"></path>
+                    <path d="M5 13h14v4a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H8v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-4z"></path>
+                    <circle cx="7.5" cy="16.5" r="1"></circle>
+                    <circle cx="16.5" cy="16.5" r="1"></circle>
+                </svg>
+                KALKULATOR PEMBIAYAAN KENDARAAN
+            </div>
+
+            <h2 class="header-title">Simulasi Pembelian Mobil</h2>
+            <p class="header-desc">Ubah harga, DP, bunga, atau tenor. Hasil cicilan diperbarui otomatis.</p>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <div class="column-left">
+            
+            <div class="card card-blue">
+                <h2 class="card-title"><span class="num">1</span> Harga mobil</h2>
+                <div class="form-group">
+                    <div class="form-label-row">
+                        <label class="form-label">Harga mobil (Rp)</label>
+                        <span class="badge">Slider + nominal</span>
+                    </div>
+                    <input type="text" id="inputHarga" class="input-text" value="110.000.000">
+                    
+                    <div class="slider-container">
+                        <input type="range" id="sliderHarga" min="50000000" max="200000000" step="10000000" value="110000000">
+                        <div class="slider-values">
+                            <span>Rp50 juta</span>
+                            <span id="hargaSliderText">110 jt</span>
+                            <span>Rp200 juta</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-violet">
+                <h2 class="card-title"><span class="num">2</span> Uang muka (DP)</h2>
+                <div class="form-group">
+                    <div class="form-label-row">
+                        <label class="form-label">Persentase DP</label>
+                        <span class="highlight-value" id="persenDPText">20%</span>
+                    </div>
+                    
+                    <div class="slider-container">
+                        <input type="range" id="sliderDP" min="10" max="30" step="1" value="20">
+                        <div class="slider-values">
+                            <span>10%</span>
+                            <span>10-30%</span>
+                            <span>30%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-top: 24px;">
+                    <div>
+                        <div class="form-label" style="margin-bottom: 8px;">Nominal DP (Rp)</div>
+                        <input type="text" id="inputNominalDP" class="input-text" value="22.000.000">
+                    </div>
+                    <div>
+                        <div class="result-label">Pokok pinjaman</div>
+                        <div class="result-box box-sky" style="padding: 12px 16px;">
+                            <div class="result-label" style="margin-bottom:4px; font-size: 11px;">Harga mobil - DP</div>
+                            <div class="result-value" id="pokokPinjamanText" style="font-size: 18px;">Rp88.000.000</div>
+                        </div>
+                    </div>
+                </div>
+                <p class="note-text">Geser persentase DP atau ubah nominal DP. Keduanya saling memperbarui; DP dibatasi 10-30% dari harga mobil.</p>
+            </div>
+
+        </div>
+
+        <div class="column-right">
+            
+            <div class="card card-amber">
+                <h2 class="card-title"><span class="num">3</span> Pengaturan kredit</h2>
+                <div class="grid-2">
+                    <div>
+                        <div class="form-label" style="margin-bottom: 8px;">Bunga efektif per tahun (%)</div>
+                        <input type="number" id="inputBunga" class="input-text" value="8" step="0.1" min="0">
+                    </div>
+                    <div>
+                        <div class="form-label" style="margin-bottom: 8px;">Tenor (bulan)</div>
+                        <select id="inputTenor" class="input-text">
+                            <option value="24">24 bulan</option>
+                            <option value="30">30 bulan</option>
+                            <option value="36" selected>36 bulan</option>
+                            <option value="48">48 bulan</option>
+                            <option value="60">60 bulan</option>
+                        </select>
+                    </div>
+                </div>
+                <p class="note-text">Asumsi perhitungan menggunakan metode anuitas dengan bunga efektif tetap. Biaya admin, provisi, asuransi, pajak, dan biaya lain belum termasuk.</p>
+            </div>
+
+            <div class="card card-pink">
+                <h2 class="card-title"><span class="num">4</span> Hasil simulasi</h2>
+                
+                <div class="grid-2">
+                    <div class="result-box box-indigo">
+                        <div class="result-label">Estimasi cicilan per bulan</div>
+                        <div class="result-value" id="cicilanPerBulanText">Rp3.244.223</div>
+                    </div>
+                    <div class="result-box box-amber">
+                        <div class="result-label">Target cicilan per bulan</div>
+                        <div class="result-value dark">Rp3.000.000</div>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-top: 16px;">
+                    <div class="result-box box-violet">
+                        <div class="result-label">Total pembayaran kredit</div>
+                        <div class="result-value dark" id="totalPembayaranText">Rp194.653.385</div>
+                    </div>
+                    <div class="result-box box-pink">
+                        <div class="result-label">Total bunga</div>
+                        <div class="result-value dark" id="totalBungaText">Rp34.653.385</div>
+                    </div>
+                </div>
+
+                <div class="alert-box">
+                    <div>
+                        <div class="result-label" style="margin-bottom: 4px;">Posisi terhadap target Rp3 juta/bulan</div>
+                        <div class="result-value" id="selisihText">Lebih tinggi Rp244.223</div>
+                    </div>
+                    <div class="alert-red-text" id="statusText">Di atas target</div>
+                </div>
+
+                <div class="result-box box-blue" style="margin-top: 16px;">
+                    <div class="result-label">Estimasi harga mobil maksimum agar cicilan ≤ Rp3 juta/bulan (dengan DP dan tenor saat ini)</div>
+                    <div class="result-value" id="maxHargaText">Rp184.944.125</div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="resetSimulasi()">Reset simulasi</button>
+                    <button class="btn btn-secondary" onclick="salinRingkasan()">Salin ringkasan</button>
+                </div>
+                <p class="note-text">Hasil merupakan estimasi simulasi, bukan penawaran resmi lembaga pembiayaan.</p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const inputHarga = document.getElementById('inputHarga');
+        const sliderHarga = document.getElementById('sliderHarga');
+        const hargaSliderText = document.getElementById('hargaSliderText');
+        
+        const sliderDP = document.getElementById('sliderDP');
+        const persenDPText = document.getElementById('persenDPText');
+        const inputNominalDP = document.getElementById('inputNominalDP');
+        const pokokPinjamanText = document.getElementById('pokokPinjamanText');
+        
+        const inputBunga = document.getElementById('inputBunga');
+        const inputTenor = document.getElementById('inputTenor');
+        
+        const cicilanPerBulanText = document.getElementById('cicilanPerBulanText');
+        const totalPembayaranText = document.getElementById('totalPembayaranText');
+        const totalBungaText = document.getElementById('totalBungaText');
+        const selisihText = document.getElementById('selisihText');
+        const statusText = document.getElementById('statusText');
+        const maxHargaText = document.getElementById('maxHargaText');
+
+        const MIN_HARGA = 50000000;
+        const MAX_HARGA = 200000000;
+        const DEFAULT_HARGA = 110000000;
+        const DEFAULT_DP_PERSEN = 20;
+        const DEFAULT_TENOR = 36;
+        const DEFAULT_BUNGA = 8;
+        const TARGET_CICILAN = 3000000;
+
+        const formatRupiah = (number) => {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(number);
+        };
+
+        const formatNumber = (number) => {
+            return new Intl.NumberFormat('id-ID').format(Math.round(number));
+        };
+
+        const parseNumber = (str) => {
+            if (typeof str === 'number') return str;
+            const cleaned = String(str).replace(/[^\d]/g, '');
+            return cleaned ? Number(cleaned) : 0;
+        };
+
+        const clamp = (val, min, max) => Math.min(Math.max(val, min), max);
+
+        function hitungSimulasi() {
+            let harga = parseNumber(inputHarga.value);
+            if (harga <= 0) harga = MIN_HARGA;
+
+            let nominalDP = parseNumber(inputNominalDP.value);
+            let bungaTahunan = Number(inputBunga.value);
+            if (isNaN(bungaTahunan) || bungaTahunan < 0) bungaTahunan = 0;
+            let tenorBulan = Number(inputTenor.value) || 0;
+
+            let minDP = harga * 0.10;
+            let maxDP = harga * 0.30;
+            nominalDP = clamp(nominalDP, minDP, maxDP);
+
+            let persenDP = Math.round((nominalDP / harga) * 100);
+            persenDP = clamp(persenDP, 10, 30);
+            sliderDP.value = persenDP;
+            persenDPText.innerText = persenDP + "%";
+
+            inputNominalDP.value = formatNumber(nominalDP);
+
+            let pokokPinjaman = Math.max(0, harga - nominalDP);
+            pokokPinjamanText.innerText = formatRupiah(pokokPinjaman);
+
+            let cicilanBulanan = 0;
+            let totalPembayaran = 0;
+            let totalBunga = 0;
+
+            if (pokokPinjaman > 0 && tenorBulan > 0) {
+                if (bungaTahunan > 0) {
+                    let bungaBulanan = (bungaTahunan / 100) / 12;
+                    let faktor = Math.pow(1 + bungaBulanan, tenorBulan);
+                    cicilanBulanan = pokokPinjaman * (bungaBulanan * faktor) / (faktor - 1);
+                } else {
+                    cicilanBulanan = pokokPinjaman / tenorBulan;
+                }
+                totalPembayaran = cicilanBulanan * tenorBulan;
+                totalBunga = totalPembayaran - pokokPinjaman;
+            }
+
+            cicilanPerBulanText.innerText = formatRupiah(Math.round(cicilanBulanan));
+            totalPembayaranText.innerText = formatRupiah(Math.round(totalPembayaran));
+            totalBungaText.innerText = formatRupiah(Math.round(totalBunga));
+
+            const selisih = cicilanBulanan - TARGET_CICILAN;
+            if (selisih > 0) {
+                selisihText.innerText = `Lebih tinggi ${formatRupiah(Math.round(selisih))}`;
+                statusText.innerText = "Di atas target";
+                statusText.style.color = "var(--red-text)";
+            } else if (selisih < 0) {
+                selisihText.innerText = `Lebih rendah ${formatRupiah(Math.round(Math.abs(selisih)))}`;
+                statusText.innerText = "Di bawah target";
+                statusText.style.color = "var(--green-text)";
+            } else {
+                selisihText.innerText = "Sesuai target";
+                statusText.innerText = "Sesuai target";
+                statusText.style.color = "var(--green-text)";
+            }
+
+            if (tenorBulan > 0) {
+                let maxPokokPinjaman;
+                if (bungaTahunan > 0) {
+                    let bungaBulanan = (bungaTahunan / 100) / 12;
+                    maxPokokPinjaman = TARGET_CICILAN *
+                        ((1 - Math.pow(1 + bungaBulanan, -tenorBulan)) / bungaBulanan);
+                } else {
+                    maxPokokPinjaman = TARGET_CICILAN * tenorBulan;
+                }
+
+                let rasioDP = clamp(persenDP / 100, 0.1, 0.3);
+                let maxHargaMobil = maxPokokPinjaman / (1 - rasioDP);
+                maxHargaText.innerText = formatRupiah(Math.round(maxHargaMobil));
+            } else {
+                maxHargaText.innerText = "-";
+            }
+        }
+
+        sliderHarga.addEventListener('input', (e) => {
+            let val = Number(e.target.value);
+            inputHarga.value = formatNumber(val);
+            hargaSliderText.innerText = (val / 1000000) + " jt";
+
+            let minDP = val * 0.10;
+            let maxDP = val * 0.30;
+            let currentDP = parseNumber(inputNominalDP.value);
+            if (currentDP < minDP) inputNominalDP.value = formatNumber(minDP);
+            if (currentDP > maxDP) inputNominalDP.value = formatNumber(maxDP);
+
+            hitungSimulasi();
+        });
+
+        inputHarga.addEventListener('input', (e) => {
+            let val = parseNumber(e.target.value);
+            if (val > 0) {
+                let clamped = clamp(val, MIN_HARGA, MAX_HARGA);
+                sliderHarga.value = clamped;
+                hargaSliderText.innerText = (clamped / 1000000) + " jt";
+                hitungSimulasi();
+            }
+        });
+        inputHarga.addEventListener('blur', (e) => {
+            let val = parseNumber(e.target.value);
+            val = clamp(val || MIN_HARGA, MIN_HARGA, MAX_HARGA);
+            e.target.value = formatNumber(val);
+            sliderHarga.value = val;
+            hargaSliderText.innerText = (val / 1000000) + " jt";
+            hitungSimulasi();
+        });
+
+        sliderDP.addEventListener('input', (e) => {
+            let persen = Number(e.target.value);
+            let harga = parseNumber(inputHarga.value);
+            if (harga <= 0) harga = MIN_HARGA;
+            let nominal = harga * (persen / 100);
+            inputNominalDP.value = formatNumber(nominal);
+            persenDPText.innerText = persen + "%";
+            hitungSimulasi();
+        });
+
+        inputNominalDP.addEventListener('blur', (e) => {
+            let harga = parseNumber(inputHarga.value);
+            if (harga <= 0) harga = MIN_HARGA;
+            let dp = parseNumber(e.target.value);
+            let minDP = harga * 0.10;
+            let maxDP = harga * 0.30;
+            dp = clamp(dp, minDP, maxDP);
+            e.target.value = formatNumber(dp);
+            let persen = clamp(Math.round((dp / harga) * 100), 10, 30);
+            sliderDP.value = persen;
+            persenDPText.innerText = persen + "%";
+            hitungSimulasi();
+        });
+        inputNominalDP.addEventListener('input', () => {
+            hitungSimulasi();
+        });
+
+        inputTenor.addEventListener('change', hitungSimulasi);
+        inputBunga.addEventListener('input', hitungSimulasi);
+
+        function resetSimulasi() {
+            inputHarga.value = formatNumber(DEFAULT_HARGA);
+            sliderHarga.value = DEFAULT_HARGA;
+            hargaSliderText.innerText = (DEFAULT_HARGA / 1000000) + " jt";
+
+            sliderDP.value = DEFAULT_DP_PERSEN;
+            inputNominalDP.value = formatNumber(DEFAULT_HARGA * (DEFAULT_DP_PERSEN / 100));
+            persenDPText.innerText = DEFAULT_DP_PERSEN + "%";
+
+            inputBunga.value = DEFAULT_BUNGA;
+            inputTenor.value = String(DEFAULT_TENOR);
+
+            hitungSimulasi();
+        }
+
+        function salinRingkasan() {
+            let text = `Simulasi Pembelian Mobil\n`;
+            text += `Harga Mobil: ${inputHarga.value}\n`;
+            text += `DP (${persenDPText.innerText}): ${inputNominalDP.value}\n`;
+            text += `Bunga: ${inputBunga.value}% per tahun\n`;
+            text += `Tenor: ${inputTenor.value} bulan\n`;
+            text += `Estimasi Cicilan: ${cicilanPerBulanText.innerText}/bulan\n`;
+            text += `Total Pembayaran: ${totalPembayaranText.innerText}\n`;
+
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Ringkasan berhasil disalin ke clipboard!");
+            }).catch(() => {
+                alert("Gagal menyalin ringkasan.");
+            });
+        }
+
+        function init() {
+            inputHarga.value = formatNumber(DEFAULT_HARGA);
+            sliderHarga.value = DEFAULT_HARGA;
+            hargaSliderText.innerText = (DEFAULT_HARGA / 1000000) + " jt";
+
+            sliderDP.value = DEFAULT_DP_PERSEN;
+            inputNominalDP.value = formatNumber(DEFAULT_HARGA * (DEFAULT_DP_PERSEN / 100));
+            persenDPText.innerText = DEFAULT_DP_PERSEN + "%";
+
+            inputBunga.value = DEFAULT_BUNGA;
+            inputTenor.value = String(DEFAULT_TENOR);
+
+            hitungSimulasi();
+        }
+
+        init();
+    </script>
+</body>
+</html>
